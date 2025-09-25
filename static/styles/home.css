@@ -196,3 +196,8 @@ input:hover {
 #submit:active {
     background-color: rgb(150, 150, 150) !important;
 }
+#disclaimer {
+    color: rgb(150, 150, 150);
+    padding-top: 20px;
+    width: 180px;
+}

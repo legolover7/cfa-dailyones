@@ -85,7 +85,6 @@ class SQLHelper:
                 dpid = rows[0][2] #type: ignore
 
             update_shift_query = f"UPDATE ShiftDetails SET LeaderData = '{ld}', SafeData = '{sd}', DirectorData = '{dd}', ERQALeader = '{erqa_leader}' WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
-            print(update_shift_query)
             manager.cursor.execute(update_shift_query)
             manager.connection.commit()
         else:
