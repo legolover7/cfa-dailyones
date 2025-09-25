@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Daily Ones</title>
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='styles/home.css') }}">
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" integrity="sha512-1sCRPdkRXhBV2PBLUdRb4tMg1w2YPf37qatUFeS7zlBy7jJI8Lf4VHwWfZZfpXtYSLy85pkm9GaYVYMfw5BC1A==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+        <script>
+            var URL = "{{ URL }}";
+        </script>
+    </head>
+    <body>
+        <div id="sidebar">
+            <h2 id="position">Member</h2>
+            <h2 id="month"></h2>
+            <div class="flex" id="selector_div">
+                <button id="nav_week_left" class="nav_button"><</button>
+                <p id="week_selector"></p>
+                <button id="nav_week_right" class="nav_button">></button>
+            </div>
+            <div id="days_of_week">
+                <button class="week_button">Monday</button>
+                <button class="week_button">Tuesday</button>
+                <button class="week_button">Wednesday</button>
+                <button class="week_button">Thursday</button>
+                <button class="week_button">Friday</button>
+                <button class="week_button">Saturday</button>
+                <button class="week_button">Current Day</button>
+            </div>
+            <button id="logout" class="button">Logout</button>
+        </div>
+        <div id="info">
+            <div id="in-charge">
+                <h2>Leader in charge</h2>
+                <input readonly class="timeslot">
+                <input readonly class="right leaders">
+                <input readonly class="timeslot">
+                <input readonly class="right leaders">
+                <input readonly class="timeslot">
+                <input readonly class="right leaders">
+                <input readonly class="timeslot">
+                <input readonly class="right leaders">
+            </div>
+            <div id="directors" >
+                <h2>Directors on Call</h2>
+                <input readonly class="oncall">
+                <input readonly class="oncall">
+                <input readonly class="oncall">
+                <input readonly class="oncall">
+                <input readonly class="oncall">
+                <input readonly class="oncall">
+            </div>
+            <div id="erqadiv">
+                <h2>ERQA Leader</h2>
+                <input readonly id="erqa" class="right readonly" >
+            </div>
+            <div id="safes">
+                <h2>Safes</h2>
+                <input readonly class="safe">
+                <input readonly class="right safe">
+                <input readonly class="safe">
+                <input readonly class="right safe">
+            </div>
+        </div>
+        <div id="sheet"></div>
+
+    <script type="application/x-javascript" src="{{ url_for('static', filename='scripts/page_contents.js') }}" onload></script>
+    <script type="application/x-javascript" src="{{ url_for('static', filename='scripts/sidebar_contents.js') }}" onload></script>
+    </body>
+</html>
