@@ -67,6 +67,10 @@ input:hover {
     margin-bottom: 8px;
     margin-top: 8px;
 }
+#info h2 {
+    margin-top: 18px;
+    margin-bottom: 18px;
+}
 #info input {
     background-color: rgb(70, 70, 70);
     color: white;
@@ -76,16 +80,19 @@ input:hover {
 }
 #directors {
     margin-left: 550px;
-    margin-top: -188px;
+    margin-top: -184px;
 }
 #erqadiv {
-    margin-top: 50px;
+    margin-top: 20px;
 }
 #safes {
-    margin-top: -98px;
+    margin-top: -96px;
     margin-left: 550px;
 }
-
+#directors h2:last-child {
+    margin-bottom: 16px;
+    margin-top: 16px;
+}
 
 /* Sheet */
 #sheet {
@@ -106,9 +113,17 @@ input:hover {
     padding: 4px;
     width: 180px;
 }
+#sheet button:hover {
+    background-color: rgb(80, 110, 110);
+}
 #sheet button:active {
     background-color: rgb(60, 100, 100);
 }
+#download {
+    color: white;
+    margin-left: 10px;
+}
+
 #sheet h2 {
     color: white;
     font-size: 30px;
@@ -195,9 +210,4 @@ input:hover {
 }
 #submit:active {
     background-color: rgb(150, 150, 150) !important;
-}
-#disclaimer {
-    color: rgb(150, 150, 150);
-    padding-top: 20px;
-    width: 180px;
 }

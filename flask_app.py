@@ -3,15 +3,16 @@ ENV_FILE = find_dotenv()
 if ENV_FILE:
     load_dotenv(ENV_FILE)
 
+from flask import Flask, redirect, render_template, session, url_for, request, send_file
+from authlib.integrations.flask_client import OAuth
 from urllib.parse import quote_plus, urlencode
 from os import environ as env
 import requests
+import base64
 import json
-import time
 
-from authlib.integrations.flask_client import OAuth
-from flask import Flask, redirect, render_template, session, url_for, request
-
+from backend.mail import send_email
+from backend.printing import fill
 from backend.sql import SQLManager, SQLHelper
 
 sql_manager = SQLManager()
@@ -86,7 +87,7 @@ def logout():
 def save_data():
     request_data = json.loads(request.get_data().decode())
     success = sql_helper.save_daypart_data(sql_manager, "04071", request_data["date"], request_data["daypart"], request_data["position_data"], request_data["people_data"],
-                                           request_data["leader_data"], request_data["director_data"], request_data["safe_data"], request_data["erqa_leader"])
+                                           request_data["leader_data"], request_data["directors_oncall"], request_data["truck_leader"], request_data["safe_data"], request_data["erqa_leader"])
     
     return {"success": success}
 
@@ -94,3 +95,17 @@ def save_data():
 def get_day_data():
     request_data = json.loads(request.get_data().decode())
     return sql_helper.get_daypart_data(sql_manager, "04071", request_data["date"])
+
+@app.route("/generate_sheet", methods=["POST"])
+def generate_sheet():
+    request_data = json.loads(request.get_data().decode())
+    times = [request_data["leader_data"][i][0] for i in range(4)]
+    leaders = [request_data["leader_data"][i][1] for i in range(4)]
+
+    fill(request_data["weekday"], times, leaders, request_data["erqa_leader"], request_data["safe_data"], request_data["directors"], request_data["truck_leader"])
+    return {}
+
+@app.route("/download_sheet")
+def download_sheet():
+    print("Downloading sheet")
+    return send_file("data/sheet.pdf", download_name="sheet.pdf")

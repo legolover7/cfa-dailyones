@@ -14,14 +14,15 @@ var leader_data = [
     ["", ""],
     ["", ""]
 ]
-let times = ["OPEN - 10:30 AM", "10:30 AM - 2:00 PM", "2:00 PM - 4:00 PM", "4:00 PM - CLOSE"];
+let times = ["OPEN - 10:30AM", "10:30AM - 2:00PM", "2:00PM - 4:00PM", "4:00PM - CLOSE"];
 for (let i = 0; i < 4; i++) {
     leader_data[i][0] = times[i]
 }
-var director_data = ["M. ", "T. ", "W. ", "Th. ", "F. ", "S. "]
 
-var safe_data = ["1. ", "2. ", "3. ", "4. "]
-var erqa = ""
+var safe_data = ["1. ", "2. ", "3. ", "4. "];
+var erqa = "";
+var directors_oncall = "";
+var truck_leader = "";
 
 let sheet = document.getElementById("sheet");
 let breakfast_positions = ["Breader", "Machines", "Rotation", "Prep", "Primary 1", "Primary 2", "Secondary 1", "Secondary 2", "Hashbrowns", "Eggs", "Dishes", "Stock/clean", "Run breaks"]
@@ -36,13 +37,14 @@ function reset_info() {
         ["", ""],
         ["", ""]
     ]
-    let times = ["OPEN - 10:30 AM", "10:30 AM - 2:00 PM", "2:00 PM - 4:00 PM", "4:00 PM - CLOSE"];
+    let times = ["OPEN - 10:30AM", "10:30AM - 2:00PM", "2:00PM - 4:00PM", "4:00PM - CLOSE"];
     for (let i = 0; i < 4; i++) {
         leader_data[i][0] = times[i]
     }
-    director_data = ["M. ", "T. ", "W. ", "Th. ", "F. ", "S. "]
-
     safe_data = ["1. ", "2. ", "3. ", "4. "]
+    directors_oncall = ""
+    truck_leader = "";
+
     erqa = ""
 }
 function clear_day_data() {
@@ -141,7 +143,11 @@ function load_day_data(date) {
             leader_data = JSON.parse(data["Leaders"]);
         }
         if (data["Directors"]) {
-            director_data = JSON.parse(data["Directors"])
+            directors_oncall = data["Directors"];
+        }
+        if (data["Truck"]) {
+            console.log(data["Truck"])
+            truck_leader = data["Truck"]
         }
         if (data["Safes"]) {
             safe_data = JSON.parse(data["Safes"]);
@@ -190,12 +196,16 @@ function load_daypart_data() {
         }
     }
 
-    let directors = document.getElementsByClassName("oncall");
-    for (let i = 0; i < 6; i++) {
-        directors[i].value = director_data[i];
-        directors[i].onblur = () => {
-            director_data[i] = directors[i].value;
-        }
+    let director = document.getElementById("oncall");
+    director.value = directors_oncall;
+    director.onblur = () => {
+        directors_oncall = director.value;
+    }
+
+    let truck = document.getElementById("truck");
+    truck.value = truck_leader;
+    truck.onblur = () => {
+        truck_leader = truck.value;
     }
     
     let safes = document.getElementsByClassName("safe");
@@ -253,11 +263,10 @@ function reset_sheet(text) {
 
         var date = new Date(selected_year, selected_month, selected_day);
 
-        console.log(director_data)
         fetch(URL + "save_data", {
             method: "POST",
             body: JSON.stringify({date: date, daypart: get_daypart(), position_data: position_data, people_data: day_data[get_daypart()],
-                                  leader_data: leader_data, director_data: director_data, safe_data: safe_data, erqa_leader: erqa
+                                  leader_data: leader_data, directors_oncall: directors_oncall, truck_leader: truck_leader, safe_data: safe_data, erqa_leader: erqa
             })
         })
         .then(response => response.json())
@@ -269,6 +278,33 @@ function reset_sheet(text) {
         })
     }
     sheet.append(button2);
+
+    let button3 = document.createElement("button");
+    button3.id = "download";
+    button3.innerText = "Download Sheet";
+    button3.onclick = () => {
+        
+        fetch(URL + "generate_sheet", {
+            method: "POST",
+            body: JSON.stringify({weekday: selected_weekday, leader_data: leader_data, erqa_leader: erqa, safe_data: safe_data, directors: directors_oncall, truck_leader: truck_leader})
+        })
+        .then(_ => {
+            const link = document.createElement("a");
+            link.href = "download_sheet";
+            link.download = "sheet.pdf";
+            document.body.appendChild(link);
+            link.dispatchEvent(
+                new MouseEvent("click", {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window
+                })
+            );
+            document.body.remove(link);
+            window.location.href = "home";
+        })
+    }
+    sheet.append(button3);
 }
 
 function set_header(header_titles) {
@@ -315,7 +351,7 @@ function populate_rows(positions, num_columns) {
 // Different sheet segments
 function set_breakfast() {
     reset_sheet("Switch to Lunch");
-    let header_titles = ["Breakfast Setup", "6 AM", "7 AM", "8 AM", "9 AM", "10 AM"]
+    let header_titles = ["Breakfast Setup", "6AM", "7AM", "8AM", "9AM", "10AM"]
     set_header(header_titles);
     populate_rows(breakfast_positions, header_titles.length);
     
@@ -323,14 +359,14 @@ function set_breakfast() {
 
 function set_lunch() {
     reset_sheet("Switch to Dinner");
-    let header_titles = ["Lunch Setup", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM"]
+    let header_titles = ["Lunch Setup", "11AM", "12PM", "1PM", "2PM", "3PM"]
     set_header(header_titles);
     populate_rows(lunch_positions, header_titles.length);
 }
 
 function set_dinner() {
     reset_sheet("Switch to Breakfast");
-    let header_titles = ["Dinner Setup", "4 PM", "5 PM", "6 PM", "7 PM", "8 PM", "9 PM"];
+    let header_titles = ["Dinner Setup", "4PM", "5PM", "6PM", "7PM", "8PM", "9PM"];
     set_header(header_titles);
     populate_rows(lunch_positions, header_titles.length);
 }
@@ -368,10 +404,11 @@ fetch(URL + "get_user_roles")
             leaders[i].readOnly = false;
             timeinputs[i].readOnly = false;
         }
-        let directors = document.getElementsByClassName("oncall");
-        for (let i = 0; i < 6; i++) {
-            directors[i].readOnly = false;
-        }
+        let director = document.getElementById("oncall");
+        director.readOnly = false;
+
+        let truck = document.getElementById("truck");
+        truck.readOnly = false;
         
         let safes = document.getElementsByClassName("safe");
         for (let i = 0; i < 4; i++) {
