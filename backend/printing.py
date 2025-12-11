@@ -1,6 +1,11 @@
+from datetime import datetime
 from PIL import Image 
 import pygame as pyg
+import json
 pyg.font.init()
+
+from backend.globals import Globals
+from backend.sql import SQLHelper, SQLManager
 
 color_black = (0, 0, 0)
 color_white = (255, 255, 255)
@@ -14,9 +19,13 @@ breakfast_positions = ["Breader", "Machines", "Rotation", "Primary 1", "Primary 
 lunch_positions = ["Breader", "Machines", "Rotation", "Primary 1", "Setups", "Buns", "Secondary 1", "Secondary 2", "Fries", "Prep", "Dishes", "Stock/clean"]
 dinner_positions = ["Breader", "Machines", "Rotation", "Primary 1", "Setups", "Buns", "Secondary 1", "Secondary 2", "Fries", "Prep", "Dishes", "Stock/clean"]
 
-def fill_leader_info(surface: pyg.Surface, weekday: str, timestamps: list[str], leaders: list[str]):
-    font_width = font_22.size(weekday)[0]
-    surface.blit(font_22.render(weekday, True, color_black), ((SURFACE_WIDTH - font_width) / 2, 6))
+def fill_leader_info(surface: pyg.Surface, month: str, day: str, weekday: str, timestamps: list[str], leaders: list[str]):
+    if len(month) == 1:
+        month = "0" + month
+    if len(day) == 1:
+        day = "0" + day
+    font_width = font_22.size(f"{weekday} {month}/{day}")[0]
+    surface.blit(font_22.render(f"{weekday} {month}/{day}", True, color_black), ((SURFACE_WIDTH - font_width) / 2, 8))
 
     position_x, position_y = START_X, START_Y
     width, height = SURFACE_WIDTH / 2 - position_x, 200
@@ -97,7 +106,8 @@ def fill_travelpath_info(surface: pyg.Surface):
         position_x += line_width + line_spacing
 
 
-def fill_breakfast_sheet(surface: pyg.Surface):
+def fill_breakfast_sheet(surface: pyg.Surface, contents):
+    contents = json.loads(contents[0])
     position_x = 48
     time = 5
     while time < 11:
@@ -116,12 +126,18 @@ def fill_breakfast_sheet(surface: pyg.Surface):
             elif time > 5 and i == 0:
                 text_height = font_22.size(f"{time} AM")[1]
                 surface.blit(font_22.render(f"{time} AM", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
+            else:
+                person = contents[breakfast_positions[i - 1]][time - 6]
+                text_height = font_22.size(f"{person}")[1]
+                surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
+
             position_y += (CELL_HEIGHT if i > 0 else CELL_HEIGHT - 12)
 
         position_x += CELL_WIDTH
         time += 1
 
-def fill_lunch_sheet(surface: pyg.Surface):
+def fill_lunch_sheet(surface: pyg.Surface, contents):
+    contents = json.loads(contents[0])
     position_x = 48
     time = 10
     while time < 16:
@@ -144,12 +160,25 @@ def fill_lunch_sheet(surface: pyg.Surface):
 
                 text_height = font_22.size(f"{t} {suffix}")[1]
                 surface.blit(font_22.render(f"{t} {suffix}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
+            else:
+                person = contents[lunch_positions[i - 1]][time - 11]
+                text_height = font_22.size(f"{person}")[1]
+                surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
             position_y += (CELL_HEIGHT if i > 0 else CELL_HEIGHT - 12)
 
         position_x += CELL_WIDTH
         time += 1
 
-def fill_dinner_sheet(surface: pyg.Surface):
+def fill_dinner_sheet(surface: pyg.Surface, contents, month: str, day: str, weekday: str):
+    contents = json.loads(contents[0])
+    
+    if len(month) == 1:
+        month = "0" + month
+    if len(day) == 1:
+        day = "0" + day
+    font_width = font_22.size(f"{weekday} {month}/{day}")[0]
+    
+    surface.blit(font_22.render(f"{weekday} {month}/{day}", True, color_black), ((SURFACE_WIDTH - font_width) / 2, 8))
     position_x = 48
     time = 3
     while time < 9:
@@ -172,20 +201,24 @@ def fill_dinner_sheet(surface: pyg.Surface):
             elif time > 3 and i == 0:
                 text_height = font_22.size(f"{time} PM")[1]
                 surface.blit(font_22.render(f"{time} PM", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
+            else:
+                person = contents[dinner_positions[i - 1]][time - 4]
+                text_height = font_22.size(f"{person}")[1]
+                surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
             position_y += (CELL_HEIGHT if i > 0 else CELL_HEIGHT - 12)
 
         position_x += CELL_WIDTH
         time += 1
 
 
-def fill(weekday: str, timestamps: list[str], leaders: list[str], erqa: str, safes: list[str], directors: str, truck_leader: str):
+def fill(year: str, month: str, day: str, weekday: str, timestamps: list[str], leaders: list[str], erqa: str, safes: list[str], directors: str, truck_leader: str):
     front_surface = pyg.Surface((SURFACE_WIDTH, SURFACE_HEIGHT))
     front_surface.fill(color_white)
     back_surface = pyg.Surface((SURFACE_WIDTH, SURFACE_HEIGHT))
     back_surface.fill(color_white)
     
     print("Filling info on front")
-    fill_leader_info(front_surface, weekday, timestamps, leaders)
+    fill_leader_info(front_surface, month, day, weekday, timestamps, leaders)
     fill_ERQA_info(front_surface, erqa, safes)
     fill_waste_info(front_surface)
     fill_director_info(front_surface, directors, truck_leader)
@@ -194,9 +227,12 @@ def fill(weekday: str, timestamps: list[str], leaders: list[str], erqa: str, saf
     fill_travelpath_info(front_surface)
 
     print("Filling sheet front and back")
-    fill_breakfast_sheet(front_surface)
-    fill_lunch_sheet(back_surface)
-    fill_dinner_sheet(back_surface)
+    sheet_data = Globals.SQL_HELPER.get_daypart_data(Globals.SQL_MANAGER, "04071", f"{year}-{month}-{day}T05:00.000Z")
+    print(sheet_data)
+
+    fill_breakfast_sheet(front_surface, sheet_data["Breakfast"])
+    fill_lunch_sheet(back_surface, sheet_data["Lunch"])
+    fill_dinner_sheet(back_surface, sheet_data["Dinner"], month, day, weekday)
 
     pyg.image.save(front_surface, "data/front.png")
     pyg.image.save(back_surface, "data/back.png")
@@ -215,4 +251,4 @@ def fill(weekday: str, timestamps: list[str], leaders: list[str], erqa: str, saf
 
 if __name__ == "__main__":
     timestamps = ["OPEN - 10:30AM", "10:30AM - 2:00PM", "2:00PM - 5:00PM", "5:00PM - CLOSE"]
-    fill("Sunday", timestamps, ["Larry", "Benjamin", "Anabelle", "Anabelle"], "Larry", ["1. Nancy", "2. Charisse", "3. Grant", "4. Theodore"], "James and Frederick", "Benjamin")
+    fill("2000", "01", "01", "Sunday", timestamps, ["Larry", "Benjamin", "Anabelle", "Anabelle"], "Larry", ["1. Nancy", "2. Charisse", "3. Grant", "4. Theodore"], "James and Frederick", "Benjamin")

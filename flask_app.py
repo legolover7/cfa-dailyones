@@ -8,15 +8,11 @@ from authlib.integrations.flask_client import OAuth
 from urllib.parse import quote_plus, urlencode
 from os import environ as env
 import requests
-import base64
 import json
 
+from backend.globals import Globals
 from backend.mail import send_email
 from backend.printing import fill
-from backend.sql import SQLManager, SQLHelper
-
-sql_manager = SQLManager()
-sql_helper = SQLHelper()
 
 app = Flask(__name__)
 app.secret_key = env.get("APP_SECRET_KEY")
@@ -86,7 +82,7 @@ def logout():
 @app.route("/save_data", methods=["POST"])
 def save_data():
     request_data = json.loads(request.get_data().decode())
-    success = sql_helper.save_daypart_data(sql_manager, "04071", request_data["date"], request_data["daypart"], request_data["position_data"], request_data["people_data"],
+    success = Globals.SQL_HELPER.save_daypart_data(Globals.SQL_MANAGER, "04071", request_data["date"], request_data["daypart"], request_data["position_data"], request_data["people_data"],
                                            request_data["leader_data"], request_data["directors_oncall"], request_data["truck_leader"], request_data["safe_data"], request_data["erqa_leader"])
     
     return {"success": success}
@@ -94,7 +90,8 @@ def save_data():
 @app.route("/get_day_data", methods=["POST"])
 def get_day_data():
     request_data = json.loads(request.get_data().decode())
-    return sql_helper.get_daypart_data(sql_manager, "04071", request_data["date"])
+    print(request_data["date"])
+    return Globals.SQL_HELPER.get_daypart_data(Globals.SQL_MANAGER, "04071", request_data["date"])
 
 @app.route("/generate_sheet", methods=["POST"])
 def generate_sheet():
@@ -102,7 +99,7 @@ def generate_sheet():
     times = [request_data["leader_data"][i][0] for i in range(4)]
     leaders = [request_data["leader_data"][i][1] for i in range(4)]
 
-    fill(request_data["weekday"], times, leaders, request_data["erqa_leader"], request_data["safe_data"], request_data["directors"], request_data["truck_leader"])
+    fill(str(request_data["year"]), str(request_data["month"] + 1), str(request_data["day"]), request_data["weekday"], times, leaders, request_data["erqa_leader"], request_data["safe_data"], request_data["directors"], request_data["truck_leader"])
     return {}
 
 @app.route("/download_sheet")

@@ -25,8 +25,8 @@ var directors_oncall = "";
 var truck_leader = "";
 
 let sheet = document.getElementById("sheet");
-let breakfast_positions = ["Breader", "Machines", "Rotation", "Prep", "Primary 1", "Primary 2", "Secondary 1", "Secondary 2", "Hashbrowns", "Eggs", "Dishes", "Stock/clean", "Run breaks"]
-let lunch_positions = ["Breader", "Machines", "Rotation", "Prep", "Primary", "Setups", "Buns", "Secondary 1", "Secondary 2", "Fries", "Dishes", "Stock/clean"]
+breakfast_positions = ["Breader", "Machines", "Rotation", "Primary 1", "Primary 2", "Secondary 1", "Secondary 2", "Eggs", "Prep", "Dishes", "Stock/clean"]
+lunch_positions = ["Breader", "Machines", "Rotation", "Primary 1", "Setups", "Buns", "Secondary 1", "Secondary 2", "Fries", "Prep", "Dishes", "Stock/clean"]
 
 var current_day = "Monday";
 var current_user_roles = [];
@@ -262,6 +262,7 @@ function reset_sheet(text) {
         }
 
         var date = new Date(selected_year, selected_month, selected_day);
+        console.log(date)
 
         fetch(URL + "save_data", {
             method: "POST",
@@ -286,20 +287,20 @@ function reset_sheet(text) {
         
         fetch(URL + "generate_sheet", {
             method: "POST",
-            body: JSON.stringify({weekday: selected_weekday, leader_data: leader_data, erqa_leader: erqa, safe_data: safe_data, directors: directors_oncall, truck_leader: truck_leader})
+            body: JSON.stringify({year: selected_year, month: selected_month, day: selected_day, weekday: selected_weekday, leader_data: leader_data, erqa_leader: erqa, safe_data: safe_data, directors: directors_oncall, truck_leader: truck_leader})
         })
         .then(_ => {
             const link = document.createElement("a");
             link.href = "download_sheet";
             link.download = "sheet.pdf";
             document.body.appendChild(link);
-            link.dispatchEvent(
-                new MouseEvent("click", {
-                    bubbles: true,
-                    cancelable: true,
-                    view: window
-                })
-            );
+            // link.dispatchEvent(
+            //     new MouseEvent("click", {
+            //         bubbles: true,
+            //         cancelable: true,
+            //         view: window
+            //     })
+            // );
             document.body.remove(link);
             window.location.href = "home";
         })
