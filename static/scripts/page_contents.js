@@ -294,13 +294,13 @@ function reset_sheet(text) {
             link.href = "download_sheet";
             link.download = "sheet.pdf";
             document.body.appendChild(link);
-            // link.dispatchEvent(
-            //     new MouseEvent("click", {
-            //         bubbles: true,
-            //         cancelable: true,
-            //         view: window
-            //     })
-            // );
+            link.dispatchEvent(
+                new MouseEvent("click", {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window
+                })
+            );
             document.body.remove(link);
             window.location.href = "home";
         })
