@@ -126,7 +126,7 @@ def fill_breakfast_sheet(surface: pyg.Surface, contents):
             elif time > 5 and i == 0:
                 text_height = font_22.size(f"{time} AM")[1]
                 surface.blit(font_22.render(f"{time} AM", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
-            else:
+            elif contents != {}:
                 person = contents[breakfast_positions[i - 1]][time - 6]
                 text_height = font_22.size(f"{person}")[1]
                 surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
@@ -160,7 +160,7 @@ def fill_lunch_sheet(surface: pyg.Surface, contents):
 
                 text_height = font_22.size(f"{t} {suffix}")[1]
                 surface.blit(font_22.render(f"{t} {suffix}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
-            else:
+            elif contents != {}:
                 person = contents[lunch_positions[i - 1]][time - 11]
                 text_height = font_22.size(f"{person}")[1]
                 surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
@@ -201,7 +201,7 @@ def fill_dinner_sheet(surface: pyg.Surface, contents, month: str, day: str, week
             elif time > 3 and i == 0:
                 text_height = font_22.size(f"{time} PM")[1]
                 surface.blit(font_22.render(f"{time} PM", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height - (6 if i == 0 else 0)) / 2))
-            else:
+            elif contents != {}:
                 person = contents[dinner_positions[i - 1]][time - 4]
                 text_height = font_22.size(f"{person}")[1]
                 surface.blit(font_22.render(f"{person}", True, color_black), (position_x + 6, position_y + (CELL_HEIGHT - text_height) / 2))
@@ -228,7 +228,12 @@ def fill(year: str, month: str, day: str, weekday: str, timestamps: list[str], l
 
     print("Filling sheet front and back")
     sheet_data = Globals.SQL_HELPER.get_daypart_data(Globals.SQL_MANAGER, "04071", f"{year}-{month}-{day}T05:00.000Z")
-    print(sheet_data)
+    if sheet_data == {}:
+        sheet_data = {
+            "Breakfast": ["{}"],
+            "Lunch": ["{}"],
+            "Dinner": ["{}"]
+        }
 
     fill_breakfast_sheet(front_surface, sheet_data["Breakfast"])
     fill_lunch_sheet(back_surface, sheet_data["Lunch"])
