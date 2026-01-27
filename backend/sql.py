@@ -44,7 +44,7 @@ class SQLHelper:
         manager.connection.commit()
         print("New store was added successfully")
 
-    def create_new_shift(self, manager: SQLManager, store_id: str, date: str, ld, do, tl, sd, el) -> int | None:
+    def create_new_shift(self, manager: SQLManager, store_id: str, date: str, ld, do, tl, sd) -> int | None:
         # Check that there isn't already a shift for that date
         check_query = f"SELECT * FROM ShiftDetails WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
         self.call_query(manager, check_query)
@@ -61,7 +61,7 @@ class SQLHelper:
         if len(rows) > 0:
             new_id = rows[0][0] + 1 # type: ignore
 
-        create_query = f"INSERT INTO ShiftDetails (StoreID, Date, LeaderData, DirectorsOncall, TruckLeader, SafeData, ERQALeader, BreakfastDPID, LunchDPID, DinnerDPID) VALUES ('{store_id}', '{date.split('T')[0]}', '{ld}', '{do}', '{tl}', '{sd}', '{el}', {new_id * 3}, {new_id * 3 + 1}, {new_id * 3 + 2})"
+        create_query = f"INSERT INTO ShiftDetails (StoreID, Date, LeaderData, DirectorsOncall, TruckLeader, SafeData, BreakfastDPID, LunchDPID, DinnerDPID) VALUES ('{store_id}', '{date.split('T')[0]}', '{ld}', '{do}', '{tl}', '{sd}', {new_id * 3}, {new_id * 3 + 1}, {new_id * 3 + 2})"
         print(create_query)
         self.call_query(manager, create_query)
         manager.connection.commit()
@@ -69,7 +69,7 @@ class SQLHelper:
         return int(new_id)
         
     def save_daypart_data(self, manager: SQLManager, store_id: str, date: str, daypart: str, position_data: list[str], people_data: dict[str, list],
-                          leader_data: list[list[str]], directors_oncall: str, truck_leader: str, safe_data: list[list[str]], erqa_leader: str) -> bool:
+                          leader_data: list[list[str]], directors_oncall: str, truck_leader: str, safe_data: list[list[str]]) -> bool:
         # Get ID of provided daypart
         get_query = f"SELECT BreakfastDPID, LunchDPID, DinnerDPID FROM ShiftDetails WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
         self.call_query(manager, get_query)
@@ -88,16 +88,16 @@ class SQLHelper:
             else:
                 dpid = rows[0][2] #type: ignore
 
-            update_shift_query = f"UPDATE ShiftDetails SET LeaderData = '{ld}', SafeData = '{sd}', DirectorsOncall = '{do}', TruckLeader = '{tl}', ERQALeader = '{erqa_leader}' WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
+            update_shift_query = f"UPDATE ShiftDetails SET LeaderData = '{ld}', SafeData = '{sd}', DirectorsOncall = '{do}', TruckLeader = '{tl}' WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
             self.call_query(manager, update_shift_query)
             manager.connection.commit()
         else:
-            id = self.create_new_shift(manager, store_id, date, ld, do, tl, sd, erqa_leader)
+            id = self.create_new_shift(manager, store_id, date, ld, do, tl, sd)
             if not id:
                 print("Something went wrong creating a new shift")
                 return False
 
-            update_shift_query = f"UPDATE ShiftDetails SET LeaderData = '{ld}', DirectorsOncall = '{do}', TruckLeader = '{tl}', SafeData = '{sd}', ERQALeader = '{erqa_leader}' WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
+            update_shift_query = f"UPDATE ShiftDetails SET LeaderData = '{ld}', DirectorsOncall = '{do}', TruckLeader = '{tl}', SafeData = '{sd}' WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
             self.call_query(manager, update_shift_query)
             manager.connection.commit()
             if daypart == "Breakfast":
@@ -123,19 +123,18 @@ class SQLHelper:
         return True
 
     def get_daypart_data(self, manager: SQLManager, store_id: str, date: str):
-        get_query = f"SELECT BreakfastDPID, LunchDPID, DinnerDPID, LeaderData, DirectorsOncall, TruckLeader, SafeData, ERQALeader FROM ShiftDetails WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
+        get_query = f"SELECT BreakfastDPID, LunchDPID, DinnerDPID, LeaderData, DirectorsOncall, TruckLeader, SafeData FROM ShiftDetails WHERE StoreID = '{store_id}' AND Date = '{date.split('T')[0]}'"
         self.call_query(manager, get_query)
         rows = manager.cursor.fetchall()
         if len(rows) == 0:
             return {}
         
-        bf, lu, di, ld, do, tl, sd, e = rows[0]
+        bf, lu, di, ld, do, tl, sd = rows[0]
         data = {
             "Leaders": ld,
             "Directors": do,
             "Truck": tl,
             "Safes": sd,
-            "ERQA": e,
             "Breakfast": [],
             "Lunch": [],
             "Dinner": [],

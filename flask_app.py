@@ -83,7 +83,7 @@ def logout():
 def save_data():
     request_data = json.loads(request.get_data().decode())
     success = Globals.SQL_HELPER.save_daypart_data(Globals.SQL_MANAGER, "04071", request_data["date"], request_data["daypart"], request_data["position_data"], request_data["people_data"],
-                                           request_data["leader_data"], request_data["directors_oncall"], request_data["truck_leader"], request_data["safe_data"], request_data["erqa_leader"])
+                                           request_data["leader_data"], request_data["directors_oncall"], request_data["truck_leader"], request_data["safe_data"])
     return {"success": success}
 
 @app.route("/get_day_data", methods=["POST"])
@@ -98,7 +98,7 @@ def generate_sheet():
     times = [request_data["leader_data"][i][0] for i in range(4)]
     leaders = [request_data["leader_data"][i][1] for i in range(4)]
 
-    fill(str(request_data["year"]), str(request_data["month"] + 1), str(request_data["day"]), request_data["weekday"], times, leaders, request_data["erqa_leader"], request_data["safe_data"], request_data["directors"], request_data["truck_leader"])
+    fill(str(request_data["year"]), str(request_data["month"] + 1), str(request_data["day"]), request_data["weekday"], times, leaders, request_data["safe_data"], request_data["directors"], request_data["truck_leader"])
     return {}
 
 @app.route("/download_sheet")

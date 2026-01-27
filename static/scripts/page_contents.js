@@ -20,7 +20,6 @@ for (let i = 0; i < 4; i++) {
 }
 
 var safe_data = ["1. ", "2. ", "3. ", "4. "];
-var erqa = "";
 var directors_oncall = "";
 var truck_leader = "";
 
@@ -44,8 +43,6 @@ function reset_info() {
     safe_data = ["1. ", "2. ", "3. ", "4. "]
     directors_oncall = ""
     truck_leader = "";
-
-    erqa = ""
 }
 function clear_day_data() {
     day_data = {
@@ -152,9 +149,6 @@ function load_day_data(date) {
         if (data["Safes"]) {
             safe_data = JSON.parse(data["Safes"]);
         }
-        if (data["ERQA"]) {
-            erqa = data["ERQA"];
-        }
     })
     .then(_ => {
         load_daypart_data();
@@ -215,12 +209,6 @@ function load_daypart_data() {
             safe_data[i] = safes[i].value;
         }
     }
-
-    let er = document.getElementById("erqa")
-    er.value = erqa;
-    er.onblur = () => {
-        erqa = er.value;
-    }
 }
 
 function reset_sheet(text) {
@@ -267,7 +255,7 @@ function reset_sheet(text) {
         fetch(URL + "save_data", {
             method: "POST",
             body: JSON.stringify({date: date, daypart: get_daypart(), position_data: position_data, people_data: day_data[get_daypart()],
-                                  leader_data: leader_data, directors_oncall: directors_oncall, truck_leader: truck_leader, safe_data: safe_data, erqa_leader: erqa
+                                  leader_data: leader_data, directors_oncall: directors_oncall, truck_leader: truck_leader, safe_data: safe_data
             })
         })
         .then(response => response.json())
@@ -287,7 +275,7 @@ function reset_sheet(text) {
         
         fetch(URL + "generate_sheet", {
             method: "POST",
-            body: JSON.stringify({year: selected_year, month: selected_month, day: selected_day, weekday: selected_weekday, leader_data: leader_data, erqa_leader: erqa, safe_data: safe_data, directors: directors_oncall, truck_leader: truck_leader})
+            body: JSON.stringify({year: selected_year, month: selected_month, day: selected_day, weekday: selected_weekday, leader_data: leader_data, safe_data: safe_data, directors: directors_oncall, truck_leader: truck_leader})
         })
         .then(_ => {
             const link = document.createElement("a");
@@ -415,8 +403,6 @@ fetch(URL + "get_user_roles")
         for (let i = 0; i < 4; i++) {
             safes[i].readOnly = false;
         }
-
-        document.getElementById("erqa").readOnly = false;
     }
 })
 
