@@ -84,7 +84,6 @@ def save_data():
     request_data = json.loads(request.get_data().decode())
     success = Globals.SQL_HELPER.save_daypart_data(Globals.SQL_MANAGER, "04071", request_data["date"], request_data["daypart"], request_data["position_data"], request_data["people_data"],
                                            request_data["leader_data"], request_data["directors_oncall"], request_data["truck_leader"], request_data["safe_data"], request_data["erqa_leader"])
-    
     return {"success": success}
 
 @app.route("/get_day_data", methods=["POST"])

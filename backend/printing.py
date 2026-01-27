@@ -107,7 +107,10 @@ def fill_travelpath_info(surface: pyg.Surface):
 
 
 def fill_breakfast_sheet(surface: pyg.Surface, contents):
-    contents = json.loads(contents[0])
+    try:
+        contents = json.loads(contents[0])
+    except IndexError:
+        contents = {}
     position_x = 48
     time = 5
     while time < 11:
@@ -137,7 +140,10 @@ def fill_breakfast_sheet(surface: pyg.Surface, contents):
         time += 1
 
 def fill_lunch_sheet(surface: pyg.Surface, contents):
-    contents = json.loads(contents[0])
+    try:
+        contents = json.loads(contents[0])
+    except IndexError:
+        contents = {}
     position_x = 48
     time = 10
     while time < 16:
@@ -170,7 +176,10 @@ def fill_lunch_sheet(surface: pyg.Surface, contents):
         time += 1
 
 def fill_dinner_sheet(surface: pyg.Surface, contents, month: str, day: str, weekday: str):
-    contents = json.loads(contents[0])
+    try:
+        contents = json.loads(contents[0])
+    except IndexError:
+        contents = {}
     
     if len(month) == 1:
         month = "0" + month
