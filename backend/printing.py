@@ -250,10 +250,10 @@ def fill(year: str, month: str, day: str, weekday: str, timestamps: list[str], l
     fill_dinner_sheet(back_surface, sheet_data["Dinner"], month, day, weekday)
 
     if not os.path.exists("data/front.png"):
-        with open("data/front.png", "a") as file:
+        with open("data/front.png", "x") as file:
             pass
     if not os.path.exists("data/back.png"):
-        with open("data/back.png", "a") as file:
+        with open("data/back.png", "x") as file:
             pass
 
     pyg.image.save(front_surface, "data/front.png")
