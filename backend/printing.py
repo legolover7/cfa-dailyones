@@ -2,6 +2,7 @@ from datetime import datetime
 from PIL import Image 
 import pygame as pyg
 import json
+import os
 pyg.font.init()
 
 from backend.globals import Globals
@@ -247,6 +248,13 @@ def fill(year: str, month: str, day: str, weekday: str, timestamps: list[str], l
     fill_breakfast_sheet(front_surface, sheet_data["Breakfast"])
     fill_lunch_sheet(back_surface, sheet_data["Lunch"])
     fill_dinner_sheet(back_surface, sheet_data["Dinner"], month, day, weekday)
+
+    if not os.path.exists("data/front.png"):
+        with open("data/front.png", "a") as file:
+            pass
+    if not os.path.exists("data/back.png"):
+        with open("data/back.png", "a") as file:
+            pass
 
     pyg.image.save(front_surface, "data/front.png")
     pyg.image.save(back_surface, "data/back.png")
