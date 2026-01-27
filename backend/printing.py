@@ -260,15 +260,10 @@ def fill(year: str, month: str, day: str, weekday: str, timestamps: list[str], l
     pyg.image.save(back_surface, "data/back.png")
     
     print("Combining into PDF")
-    images = [
-        Image.open(f)
-        for f in ["data/front.png", "data/back.png"]
-    ]
+    images = [Image.open(f) for f in ["data/front.png", "data/back.png"]]
 
-    pdf_path = "data/sheet.pdf"
-        
     images[0].save(
-        pdf_path, "PDF" ,resolution=100.0, save_all=True, append_images=images[1:]
+        "data/sheet.pdf", "PDF", resolution=100.0, save_all=True, append_images=images[1:]
     )
 
 if __name__ == "__main__":

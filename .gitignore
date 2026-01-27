@@ -1,5 +1,4 @@
 .env
-data/*
 
 __pycache__
 backend/__pycache__
